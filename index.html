@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Quiz Bob l'Éponge</title>
+  <style>
+    body {
+      font-family: 'Comic Sans MS', sans-serif;
+      background-color: #fef2c0;
+      text-align: center;
+      margin: 0;
+      padding: 20px;
+    }
+
+    .quiz-container {
+      max-width: 500px;
+      margin: auto;
+      background: #fff8dc;
+      padding: 20px;
+      border: 2px solid #ffcc00;
+      border-radius: 15px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    .quiz-img {
+      width: 150px;
+      margin-bottom: 20px;
+    }
+
+    #question {
+      font-size: 1.2em;
+      margin-bottom: 15px;
+    }
+
+    #answers button {
+      display: block;
+      width: 100%;
+      margin: 5px 0;
+      padding: 10px;
+      background-color: #ffe600;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    #answers button:hover {
+      background-color: #ffdb4d;
+    }
+
+    #next-btn {
+      margin-top: 15px;
+      padding: 10px 20px;
+      background-color: #00bfff;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="quiz-container">
+    <h1>Quiz Bob l'Éponge</h1>
+    <img src="https://pngimg.com/uploads/spongebob/spongebob_PNG19.png" alt="Bob l'Éponge" class="quiz-img" />
+
+    <div id="quiz">
+      <div id="question">Chargement de la question...</div>
+      <div id="answers"></div>
+      <button id="next-btn">Suivant</button>
+    </div>
+
+    <div id="score-container" class="hidden">
+      <h2>Quiz terminé !</h2>
+      <p>Ton score : <span id="score">0</span></p>
+      <p>Meilleur score : <span id="high-score">0</span></p>
+      <button onclick="restartQuiz()">Recommencer</button>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        question: "Quel est le métier de Bob l'Éponge ?",
+        answers: ["Chef cuisinier", "Cuisinier au Crabe Croustillant", "Serveur", "Nettoyeur"],
+        correct: 1,
+      },
+      {
+        question: "Qui est le meilleur ami de Bob ?",
+        answers: ["Patrick", "Carlo", "Sandy", "Monsieur Krabs"],
+        correct: 0,
+      },
+      {
+        question: "Où habite Bob l'Éponge ?",
+        answers: ["Sous un rocher", "Dans un ananas", "Dans une coquille", "Dans un sous-marin"],
+        correct: 1,
+      },
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+
+    const questionEl = document.getElementById("question");
+    const answersEl = document.getElementById("answers");
+    const nextBtn = document.getElementById("next-btn");
+    const scoreContainer = document.getElementById("score-container");
+    const scoreText = document.getElementById("score");
+    const highScoreText = document.getElementById("high-score");
+
+    function loadQuestion() {
+      const q = questions[currentQuestion];
+      questionEl.textContent = q.question;
+      answersEl.innerHTML = "";
+
+      q.answers.forEach((answer, index) => {
+        const btn = document.createElement("button");
+        btn.textContent = answer;
+        btn.onclick = () => selectAnswer(index);
+        answersEl.appendChild(btn);
+      });
+    }
+
+    function selectAnswer(selectedIndex) {
+      const correctIndex = questions[currentQuestion].correct;
+      if (selectedIndex === correctIndex) {
+        score++;
+      }
+
+      currentQuestion++;
+      if (currentQuestion < questions.length) {
+        loadQuestion();
+      } else {
+        endQuiz();
+      }
+    }
+
+    function endQuiz() {
+      document.getElementById("quiz").classList.add("hidden");
+      scoreContainer.classList.remove("hidden");
+      scoreText.textContent = score;
+
+      let highScore = localStorage.getItem("highScore") || 0;
+      if (score > highScore) {
+        localStorage.setItem("highScore", score);
+        highScore = score;
+      }
+
+      highScoreText.textContent = highScore;
+    }
+
+    function restartQuiz() {
+      score = 0;
+      currentQuestion = 0;
+      scoreContainer.classList.add("hidden");
+      document.getElementById("quiz").classList.remove("hidden");
+      loadQuestion();
+    }
+
+    loadQuestion();
+  </script>
+
+<
